@@ -1,8 +1,8 @@
 'use client';
 
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
-import { onAuthStateChanged, signOut as fbSignOut, type User } from 'firebase/auth';
-import { getFirebaseAuth } from '@/lib/firebase';
+import type { User } from '@supabase/supabase-js';
+import { getSupabase, supabaseConfigured } from '@/lib/supabase';
 
 type AuthState = {
   user: User | null;
@@ -21,28 +21,32 @@ const AuthContext = createContext<AuthState>({
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
-  const [configured, setConfigured] = useState(false);
 
   useEffect(() => {
-    const auth = getFirebaseAuth();
-    setConfigured(auth !== null);
-    if (!auth) {
+    const supabase = getSupabase();
+    if (!supabase) {
       setLoading(false);
       return;
     }
-    return onAuthStateChanged(auth, (u) => {
-      setUser(u);
+    supabase.auth.getSession().then(({ data }) => {
+      setUser(data.session?.user ?? null);
       setLoading(false);
     });
+    const { data } = supabase.auth.onAuthStateChange((_event, session) => {
+      setUser(session?.user ?? null);
+      setLoading(false);
+    });
+    return () => data.subscription.unsubscribe();
   }, []);
 
   async function signOut() {
-    const auth = getFirebaseAuth();
-    if (auth) await fbSignOut(auth);
+    await getSupabase()?.auth.signOut();
   }
 
   return (
-    <AuthContext.Provider value={{ user, loading, configured, signOut }}>{children}</AuthContext.Provider>
+    <AuthContext.Provider value={{ user, loading, configured: supabaseConfigured, signOut }}>
+      {children}
+    </AuthContext.Provider>
   );
 }
 

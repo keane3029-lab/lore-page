@@ -2,8 +2,7 @@
 
 import { useState, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
-import { createUserWithEmailAndPassword, signInWithEmailAndPassword } from 'firebase/auth';
-import { getFirebaseAuth } from '@/lib/firebase';
+import { getSupabase } from '@/lib/supabase';
 import { useAuth } from '@/components/AuthProvider';
 
 const input =
@@ -26,15 +25,19 @@ export default function LoginPage() {
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
-    const auth = getFirebaseAuth();
-    if (!auth) return;
+    const supabase = getSupabase();
+    if (!supabase) return;
     setError('');
     setBusy(true);
     try {
-      if (mode === 'create') {
-        await createUserWithEmailAndPassword(auth, email, password);
-      } else {
-        await signInWithEmailAndPassword(auth, email, password);
+      const result =
+        mode === 'create'
+          ? await supabase.auth.signUp({ email, password })
+          : await supabase.auth.signInWithPassword({ email, password });
+      if (result.error) throw result.error;
+      if (mode === 'create' && !result.data.session) {
+        setError('Check your email to confirm your account, then sign in.');
+        return;
       }
       router.replace('/write');
     } catch (err) {
@@ -56,7 +59,7 @@ export default function LoginPage() {
 
       {!configured && (
         <p className="lp-panel p-3 text-sm">
-          Firebase is not configured yet. Set the NEXT_PUBLIC_FIREBASE_* variables and rebuild.
+          Supabase is not configured yet. Set NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY and rebuild.
         </p>
       )}
 
@@ -114,21 +117,11 @@ export default function LoginPage() {
 }
 
 function friendly(err: unknown): string {
-  const code = (err as { code?: string })?.code ?? '';
-  switch (code) {
-    case 'auth/invalid-credential':
-    case 'auth/wrong-password':
-    case 'auth/user-not-found':
-      return 'Email or password is wrong.';
-    case 'auth/email-already-in-use':
-      return 'That email already has an account. Try signing in.';
-    case 'auth/weak-password':
-      return 'Use at least 6 characters for the password.';
-    case 'auth/invalid-email':
-      return 'That email does not look right.';
-    case 'auth/too-many-requests':
-      return 'Too many tries. Wait a bit and try again.';
-    default:
-      return 'Something went wrong. Try again.';
-  }
+  const msg = (err as { message?: string })?.message ?? '';
+  if (/invalid login credentials/i.test(msg)) return 'Email or password is wrong.';
+  if (/already registered/i.test(msg)) return 'That email already has an account. Try signing in.';
+  if (/password should be at least/i.test(msg)) return 'Use at least 6 characters for the password.';
+  if (/invalid email/i.test(msg)) return 'That email does not look right.';
+  if (/rate limit|too many/i.test(msg)) return 'Too many tries. Wait a bit and try again.';
+  return 'Something went wrong. Try again.';
 }
