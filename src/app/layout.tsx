@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from 'next';
 import Link from 'next/link';
 import { ThemeToggle } from '@/components/ThemeToggle';
+import { AuthProvider } from '@/components/AuthProvider';
+import { HeaderAuth } from '@/components/HeaderAuth';
 import './globals.css';
 
 export const metadata: Metadata = {
@@ -27,13 +29,14 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
       <body className="min-h-screen">
+        <AuthProvider>
         <header className="lp-rule border-b">
           <div className="mx-auto flex max-w-5xl items-baseline justify-between gap-4 px-5 py-5">
             <Link href="/" className="font-serif text-2xl font-semibold tracking-tight" style={{ fontFamily: 'var(--serif)' }}>
               LorePage
             </Link>
             <div className="flex items-center gap-5">
-              <span className="lp-kicker hidden sm:inline">The archive</span>
+              <HeaderAuth />
               <ThemeToggle />
             </div>
           </div>
@@ -43,6 +46,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           <span className="lp-kicker mr-3 text-[0.65rem]">LorePage</span>
           Zero ads. Zero trackers. Just the lore.
         </footer>
+        </AuthProvider>
       </body>
     </html>
   );

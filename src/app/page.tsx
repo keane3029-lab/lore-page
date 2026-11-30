@@ -1,10 +1,7 @@
 import Link from 'next/link';
-import LoreEditor from '@/components/LoreEditor';
-import { WORLD, getExistingSlugs, samplePages, kiraPage } from '@/lib/sampleData';
+import { WORLD, samplePages } from '@/lib/sampleData';
 
 export default function HomePage() {
-  const existing = getExistingSlugs(WORLD);
-
   return (
     <div className="space-y-20">
       <section className="max-w-2xl space-y-5">
@@ -33,15 +30,16 @@ export default function HomePage() {
         </ol>
       </section>
 
-      <section className="space-y-5">
-        <div className="space-y-2">
-          <p className="lp-kicker">The editor</p>
-          <h2 className="text-3xl font-semibold">Write a page</h2>
-          <p className="text-sm lp-muted">
-            Switch between Simple and Markdown. Your content converts in place and the preview updates live.
-          </p>
-        </div>
-        <LoreEditor initial={kiraPage} existing={existing} />
+      <section className="lp-rule max-w-2xl space-y-4 border-t pt-10">
+        <p className="lp-kicker">About</p>
+        <h2 className="text-3xl font-semibold">A wiki with no ads and no tracking walls.</h2>
+        <p className="lp-muted">
+          LorePage is a small, ad-free wiki engine for building worlds, characters, and lore without the clutter.
+          Anyone can read. Writers sign in to create and edit pages.
+        </p>
+        <p className="lp-muted">
+          Built by Keane. Pages are simple to write in Simple Mode or Markdown, with a live preview as you type.
+        </p>
       </section>
     </div>
   );
