@@ -24,8 +24,9 @@ export function LoreArticle({ world, title, markdown, infobox, gallery, existing
   const blocks = parseLore(markdown);
 
   return (
-    <article className="mx-auto w-full max-w-3xl text-[15px] leading-7">
-      <h1 className="mb-4 border-b border-slate-200 pb-2 text-3xl font-bold tracking-tight dark:border-slate-800">
+    <article className="mx-auto w-full max-w-2xl text-[16px] leading-8">
+      <p className="lp-kicker mb-3">{world}</p>
+      <h1 className="lp-rule mb-8 border-b pb-4 text-5xl font-semibold leading-tight tracking-tight">
         {title || 'Untitled'}
       </h1>
 
@@ -39,21 +40,18 @@ export function LoreArticle({ world, title, markdown, infobox, gallery, existing
 
       {gallery.length > 0 && (
         <section className="mt-10">
-          <h2 className="mb-3 border-b border-slate-200 pb-1 text-xl font-semibold dark:border-slate-800">
+          <h2 className="lp-rule mb-3 border-b pb-1 text-2xl font-semibold">
             Gallery
           </h2>
           <div className="grid gap-4 sm:grid-cols-2">
             {gallery
               .filter((g) => isHttpUrl(g.url))
               .map((g, i) => (
-                <figure
-                  key={i}
-                  className="overflow-hidden rounded-xl border border-slate-200 bg-slate-50 dark:border-slate-800 dark:bg-slate-900"
-                >
+                <figure key={i} className="lp-panel overflow-hidden">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={g.url} alt={g.caption} loading="lazy" className="aspect-[4/3] w-full object-cover" />
                   {g.caption && (
-                    <figcaption className="px-3 py-2 text-sm text-slate-600 dark:text-slate-400">{g.caption}</figcaption>
+                    <figcaption className="px-3 py-2 text-sm lp-muted">{g.caption}</figcaption>
                   )}
                 </figure>
               ))}
@@ -67,20 +65,20 @@ export function LoreArticle({ world, title, markdown, infobox, gallery, existing
 function Infobox({ title, data }: { title: string; data: LoreInfobox }) {
   const image = data.image && isHttpUrl(data.image) ? data.image : '';
   return (
-    <aside className="mb-6 w-full overflow-hidden rounded-xl border border-slate-200 bg-slate-50 text-sm md:float-right md:ml-6 md:mb-4 md:w-72 dark:border-slate-800 dark:bg-slate-900">
-      <div className="bg-slate-800 px-3 py-2 text-center text-base font-semibold text-white dark:bg-slate-700">
+    <aside className="lp-panel mb-8 w-full overflow-hidden text-sm md:float-right md:ml-8 md:mb-6 md:w-72">
+      <div className="px-4 py-3 text-center font-serif text-xl font-semibold" style={{ background: 'var(--accent)', color: 'var(--paper)' }}>
         {title || 'Untitled'}
       </div>
       {image && (
         // eslint-disable-next-line @next/next/no-img-element
         <img src={image} alt={title} loading="lazy" className="w-full object-cover" />
       )}
-      <dl className="divide-y divide-slate-200 dark:divide-slate-800">
+      <dl className="lp-rule divide-y">
         {data.fields
           .filter((f) => f.key.trim())
           .map((f, i) => (
             <div key={i} className="grid grid-cols-5 gap-2 px-3 py-2">
-              <dt className="col-span-2 font-semibold text-slate-600 dark:text-slate-400">{f.key}</dt>
+              <dt className="lp-kicker col-span-2 pt-0.5 text-[0.65rem] lp-muted">{f.key}</dt>
               <dd className="col-span-3">{f.value}</dd>
             </div>
           ))}
@@ -95,8 +93,8 @@ function BlockView({ block, ctx }: { block: Block; ctx: Ctx }) {
       const Tag = block.level === 2 ? 'h2' : 'h3';
       const cls =
         block.level === 2
-          ? 'mt-8 border-b border-slate-200 pb-1 text-2xl font-semibold dark:border-slate-800'
-          : 'mt-6 text-xl font-semibold';
+          ? 'lp-rule mt-12 border-b pb-2 text-3xl font-semibold'
+          : 'mt-8 text-2xl font-semibold';
       return (
         <Tag id={block.id} className={cls}>
           <Inlines nodes={block.children} ctx={ctx} />
@@ -112,11 +110,11 @@ function BlockView({ block, ctx }: { block: Block; ctx: Ctx }) {
     case 'figure':
       if (!isHttpUrl(block.src)) return null;
       return (
-        <figure className="my-6 overflow-hidden rounded-xl border border-slate-200 bg-slate-50 dark:border-slate-800 dark:bg-slate-900">
+        <figure className="lp-panel my-8 overflow-hidden">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={block.src} alt={block.caption} loading="lazy" className="w-full object-cover" />
           {block.caption && (
-            <figcaption className="px-3 py-2 text-center text-sm text-slate-600 dark:text-slate-400">
+            <figcaption className="px-3 py-2 text-center text-sm lp-muted">
               {block.caption}
             </figcaption>
           )}
@@ -158,7 +156,7 @@ function InlineNode({ node, ctx }: { node: Inline; ctx: Ctx }) {
           href={node.href}
           target="_blank"
           rel="noopener noreferrer"
-          className="text-sky-700 underline underline-offset-2 hover:text-sky-900 dark:text-sky-400 dark:hover:text-sky-300"
+          className="lp-link"
         >
           <Inlines nodes={node.children} ctx={ctx} />
         </a>
@@ -167,7 +165,7 @@ function InlineNode({ node, ctx }: { node: Inline; ctx: Ctx }) {
       const href = `/${ctx.world}/${node.slug}`;
       if (ctx.existing.has(node.slug)) {
         return (
-          <Link href={href} className="text-sky-700 hover:underline dark:text-sky-400">
+          <Link href={href} className="lp-link">
             {node.page}
           </Link>
         );
@@ -177,7 +175,7 @@ function InlineNode({ node, ctx }: { node: Inline; ctx: Ctx }) {
         <a
           href={href}
           title="This page doesn't exist yet. Create it!"
-          className="font-medium text-red-600 underline decoration-dotted underline-offset-2 dark:text-red-400"
+          className="font-medium text-red-700 underline decoration-dotted underline-offset-2 dark:text-red-400"
         >
           {node.page}
         </a>
@@ -187,7 +185,7 @@ function InlineNode({ node, ctx }: { node: Inline; ctx: Ctx }) {
       if (!isHttpUrl(node.src)) return null;
       return (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={node.src} alt={node.alt} loading="lazy" className="inline-block max-h-40 rounded-md align-middle" />
+        <img src={node.src} alt={node.alt} loading="lazy" className="inline-block max-h-40 align-middle" />
       );
   }
 }

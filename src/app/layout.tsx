@@ -12,8 +12,8 @@ export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
   themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#ffffff' },
-    { media: '(prefers-color-scheme: dark)', color: '#020617' },
+    { media: '(prefers-color-scheme: light)', color: '#f6f1e7' },
+    { media: '(prefers-color-scheme: dark)', color: '#15120f' },
   ],
 };
 
@@ -27,17 +27,21 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
       <body className="min-h-screen">
-        <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/90 backdrop-blur dark:border-slate-800 dark:bg-slate-950/90">
-          <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3">
-            <Link href="/" className="text-lg font-bold tracking-tight">
-              Lore<span className="text-sky-600 dark:text-sky-400">Page</span>
+        <header className="lp-rule border-b">
+          <div className="mx-auto flex max-w-5xl items-baseline justify-between gap-4 px-5 py-5">
+            <Link href="/" className="font-serif text-2xl font-semibold tracking-tight" style={{ fontFamily: 'var(--serif)' }}>
+              LorePage
             </Link>
-            <ThemeToggle />
+            <div className="flex items-center gap-5">
+              <span className="lp-kicker hidden sm:inline">The archive</span>
+              <ThemeToggle />
+            </div>
           </div>
         </header>
-        <main className="mx-auto max-w-6xl px-4 py-8">{children}</main>
-        <footer className="mx-auto max-w-6xl px-4 pb-10 pt-4 text-center text-xs text-slate-500">
-          LorePage · zero ads · zero trackers
+        <main className="mx-auto max-w-5xl px-5 py-12">{children}</main>
+        <footer className="lp-rule mx-auto max-w-5xl border-t px-5 py-6 text-xs lp-muted">
+          <span className="lp-kicker mr-3 text-[0.65rem]">LorePage</span>
+          Zero ads. Zero trackers. Just the lore.
         </footer>
       </body>
     </html>

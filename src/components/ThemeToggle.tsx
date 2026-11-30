@@ -25,9 +25,10 @@ export function ThemeToggle() {
     <button
       onClick={toggle}
       aria-label="Toggle light and dark mode"
-      className="rounded-md border border-slate-300 p-2 text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
+      className="lp-rule rounded-full border p-2 hover:opacity-70"
+      style={{ color: 'var(--ink)' }}
     >
-      {dark ? <Sun size={16} /> : <Moon size={16} />}
+      {dark ? <Sun size={15} /> : <Moon size={15} />}
     </button>
   );
 }
